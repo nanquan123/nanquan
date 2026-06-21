@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.mapper.AttendanceMapper">
+
+    <!-- 批量插入考勤记录 -->
+    <insert id="insertBatch">
+        INSERT INTO attendance(course_id, student_id, status) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.courseId}, #{item.studentId}, 0)
+        </foreach>
+    </insert>
+
+    <!-- 查询某课程的考勤列表（含学员姓名） -->
+    <select id="getByCourseId" resultType="com.itheima.pojo.Attendance">
+        SELECT
+            a.*,
+            s.name AS studentName
+        FROM attendance a
+        LEFT JOIN student s ON a.student_id = s.id
+        WHERE a.course_id = #{courseId}
+        ORDER BY a.status ASC, s.name ASC
+    </select>
+
+    <!-- 查询某学员的考勤记录 -->
+    <select id="getByStudentId" resultType="com.itheima.pojo.Attendance">
+        SELECT
+            a.*,
+            c.name AS courseName
+        FROM attendance a
+        LEFT JOIN course c ON a.course_id = c.id
+        WHERE a.student_id = #{studentId}
+        ORDER BY c.course_date DESC, c.start_time DESC
+    </select>
+
+    <!-- 查询所有课程的考勤率统计（按班级+课程分组） -->
+    <select id="getAttendanceRateStatus" resultType="java.util.Map">
+        SELECT
+            c.id AS courseId,
+            c.name AS courseName,
+            c.course_date AS courseDate,
+            cl.name AS clazzName,
+            (SELECT COUNT(*) FROM student s WHERE s.clazz_id = c.clazz_id) AS totalCount,
+            COALESCE(SUM(CASE WHEN a.status = 1 THEN 1 ELSE 0 END), 0) AS normalCount,
+            COALESCE(SUM(CASE WHEN a.status = 2 THEN 1 ELSE 0 END), 0) AS lateCount,
+            COALESCE(SUM(CASE WHEN a.status = 3 THEN 1 ELSE 0 END), 0) AS earlyCount,
+            COALESCE(SUM(CASE WHEN a.status = 4 THEN 1 ELSE 0 END), 0) AS absentCount,
+            COALESCE(SUM(CASE WHEN a.status = 5 THEN 1 ELSE 0 END), 0) AS leaveCount,
+            CASE
+                WHEN (SELECT COUNT(*) FROM student s WHERE s.clazz_id = c.clazz_id) > 0
+                    THEN ROUND(
+                        (COALESCE(SUM(CASE WHEN a.status IN (1,2,3) THEN 1 ELSE 0 END), 0)
+                            / (SELECT COUNT(*) FROM student s WHERE s.clazz_id = c.clazz_id)) * 100,
+                        1
+                         )
+                ELSE 0
+                END AS attendanceRate
+        FROM course c
+                 LEFT JOIN clazz cl ON c.clazz_id = cl.id
+                 LEFT JOIN attendance a ON c.id = a.course_id
+        WHERE c.status != 3
+        <if test="restrictScope">
+            AND
+            <choose>
+                <when test="(scopeTeacherId != null) or (scopeClazzIds != null and scopeClazzIds.size() > 0)">
+                    (
+                    <if test="scopeTeacherId != null">
+                        c.teacher_id = #{scopeTeacherId}
+                    </if>
+                    <if test="scopeTeacherId != null and scopeClazzIds != null and scopeClazzIds.size() > 0">
+                        OR
+                    </if>
+                    <if test="scopeClazzIds != null and scopeClazzIds.size() > 0">
+                        c.clazz_id in
+                        <foreach collection="scopeClazzIds" item="scopeClazzId" separator="," open="(" close=")">
+                            #{scopeClazzId}
+                        </foreach>
+                    </if>
+                    )
+                </when>
+                <otherwise>
+                    1 = 0
+                </otherwise>
+            </choose>
+        </if>
+        GROUP BY c.id, c.name, c.course_date, cl.name
+        ORDER BY c.course_date DESC, cl.name ASC, c.name ASC
+    </select>
+
+</mapper>

@@ -1,0 +1,39 @@
+#????????
+spring:
+  application:
+    name: tlias-web-management
+  datasource:
+    #type???????????,???????????
+    #type: com.alibaba.druid.pool.DruidDataSource
+    url: jdbc:mysql://localhost:3306/tlias
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: "159357JYQ"
+
+mybatis:
+  configuration:
+    #??sql??
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    #??mapper??.???mapper?????????.xml?????mapper???????????????
+    #mapper-locations: classpath:mpper/*.xml
+
+
+    #自动将 SQL 查询结果中的下划线命名字段，转换为实体类的驼峰命名属性。
+    map-underscore-to-camel-case: true
+aliyun:
+  oss:
+    endpoint: https://oss-cn-beijing.aliyuncs.com
+    bucketName: xuanjing183
+    region: cn-beijing
+server:
+  tomcat:
+    uri-encoding: UTF-8
+  servlet:
+    encoding:
+      enabled: true
+      charset: UTF-8
+      force: true
+# 核心配置：指定日志控制台输出编码为UTF-8
+logging:
+  charset:
+    console: UTF-8

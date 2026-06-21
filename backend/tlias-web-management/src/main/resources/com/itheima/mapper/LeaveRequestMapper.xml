@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.mapper.LeaveRequestMapper">
+
+    <!-- 分页查询请假列表 -->
+    <select id="list" resultType="com.itheima.pojo.LeaveRequest">
+        SELECT
+            lr.*,
+            s.name AS studentName,
+            cl.name AS clazzName,
+            e.name AS currentApproverName
+        FROM leave_request lr
+        LEFT JOIN student s ON lr.student_id = s.id
+        LEFT JOIN clazz cl ON s.clazz_id = cl.id
+        LEFT JOIN emp e ON lr.current_approver_id = e.id
+        <where>
+            <if test="studentName != null and studentName != ''">
+                AND s.name LIKE CONCAT('%', #{studentName}, '%')
+            </if>
+            <if test="status != null">
+                AND lr.status = #{status}
+            </if>
+        </where>
+        ORDER BY lr.create_time DESC
+    </select>
+
+</mapper>

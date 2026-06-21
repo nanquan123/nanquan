@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.mapper.CourseMapper">
+
+    <!-- 条件分页查询课程列表 -->
+    <select id="list" resultType="com.itheima.pojo.Course">
+        SELECT
+            c.*,
+            cl.name AS clazzName,
+            e.name AS teacherName
+        FROM course c
+        LEFT JOIN clazz cl ON c.clazz_id = cl.id
+        LEFT JOIN emp e ON c.teacher_id = e.id
+        <where>
+            <if test="name != null and name != ''">
+                AND c.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="clazzId != null">
+                AND c.clazz_id = #{clazzId}
+            </if>
+            <if test="begin != null">
+                AND c.course_date >= #{begin}
+            </if>
+            <if test="end != null">
+                AND c.course_date &lt;= #{end}
+            </if>
+            <if test="restrictScope">
+                AND
+                <choose>
+                    <when test="(scopeTeacherId != null) or (scopeClazzIds != null and scopeClazzIds.size() > 0)">
+                        (
+                        <if test="scopeTeacherId != null">
+                            c.teacher_id = #{scopeTeacherId}
+                        </if>
+                        <if test="scopeTeacherId != null and scopeClazzIds != null and scopeClazzIds.size() > 0">
+                            OR
+                        </if>
+                        <if test="scopeClazzIds != null and scopeClazzIds.size() > 0">
+                            c.clazz_id in
+                            <foreach collection="scopeClazzIds" item="scopeClazzId" separator="," open="(" close=")">
+                                #{scopeClazzId}
+                            </foreach>
+                        </if>
+                        )
+                    </when>
+                    <otherwise>
+                        1 = 0
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+        ORDER BY c.course_date DESC, c.start_time ASC
+    </select>
+
+    <!-- 更新课程 -->
+    <update id="update">
+        UPDATE course
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="clazzId != null">clazz_id = #{clazzId},</if>
+            <if test="teacherId != null">teacher_id = #{teacherId},</if>
+            <if test="courseDate != null">course_date = #{courseDate},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="room != null">room = #{room},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>

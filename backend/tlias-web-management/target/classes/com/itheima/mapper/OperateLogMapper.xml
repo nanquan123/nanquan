@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.mapper.OperateLogMapper">
+    <select id="findByPage" resultType="com.itheima.pojo.OperateLog">
+        select
+            id,
+            operate_emp_id,
+            operate_emp_name,
+            operate_time,
+            null class_name,
+            null method_name,
+            null method_params,
+            null return_value,
+            cost_time,
+            operation,
+            category,
+            object_name,
+            change_content
+        from operate_log
+        order by operate_time desc
+    </select>
+    <select id="count" resultType="java.lang.Long">
+        select count(*) from operate_log
+    </select>
+</mapper>

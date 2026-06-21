@@ -1,0 +1,7 @@
+com\itheima\dict\DictData.class
+com\itheima\utils\AliyunOSSProperties.class
+com\itheima\utils\CurrentHolder.class
+com\itheima\Main.class
+com\itheima\utils\AliyunOSSOperator.class
+com\itheima\dict\DictType.class
+com\itheima\utils\JwtUtils.class
